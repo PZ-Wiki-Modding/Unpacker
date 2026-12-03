@@ -1,4 +1,4 @@
-"""Unpack Project Zomboid texture packs using Pillow and PyYAML."""
+"""Unpack Project Zomboid texture packs by parsing their binary format."""
 
 from __future__ import annotations, print_function
 
@@ -124,7 +124,7 @@ class Texture(object):
 
 
 def unpack(
-    packs: Iterable[str | Path],
+    pack: str | Path,
     output: str | Path = '.',
     debug: bool = False,
     parallel: int = 1,
@@ -136,25 +136,27 @@ def unpack(
     pages = []
     mapping = {}
     hashes = {}
-    for path in packs:
-        pack_pages = load_pack(path)
-        hashes[os.fspath(path)] = gethash(path)
-        for page in pack_pages:
-            im = Image.open(io.BytesIO(page['png']))
-            page_id = len(pages)
-            if page_mode:
-                pages.append(im)
-            for entry in page['textures']:
-                name = entry['name']
-                x, y, w, h = (entry[key] for key in ('x', 'y', 'w', 'h'))
-                ox = entry['ox'] - (entry['ow'] >> 1)
-                oy = entry['oy'] - entry['oh']
-                if debug and name in textures:
-                    print('Conflict texture: {}'.format(name))
-                textures[name] = Texture(im.crop((x, y, x + w, y + h)), (ox, oy))
-                if page_mode:
-                    mapping[name] = (page_id, x, y, w, h, ox, oy)
 
+    # load the packs and extract textures and pages
+    pack_pages = load_pack(pack)
+    hashes[os.fspath(pack)] = gethash(pack)
+    for page in pack_pages:
+        im = Image.open(io.BytesIO(page['png']))
+        page_id = len(pages)
+        if page_mode:
+            pages.append(im)
+        for entry in page['textures']:
+            name = entry['name']
+            x, y, w, h = (entry[key] for key in ('x', 'y', 'w', 'h'))
+            ox = entry['ox'] - (entry['ow'] >> 1)
+            oy = entry['oy'] - entry['oh']
+            if debug and name in textures:
+                print('Conflict texture: {}'.format(name))
+            textures[name] = Texture(im.crop((x, y, x + w, y + h)), (ox, oy))
+            if page_mode:
+                mapping[name] = (page_id, x, y, w, h, ox, oy)
+
+    # prepare output directory and tasks for saving images
     output_path = Path(output)
     output_path.mkdir(parents=True, exist_ok=True)
     tasks = list(enumerate(pages)) if page_mode else list(textures.items())
@@ -163,6 +165,7 @@ def unpack(
         name, image = task
         image.save(output_path / '{}.png'.format(name))
 
+    # save images using a pool of workers
     pool = Pool(parallel)
     try:
         pool.map(save_image, tasks)
