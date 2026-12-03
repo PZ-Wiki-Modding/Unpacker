@@ -4,15 +4,15 @@ from __future__ import annotations, print_function
 
 import hashlib
 import io
-from multiprocessing.dummy import Pool
 import os
-from pathlib import Path
+import yaml
 import struct
-from typing import Iterable, Optional, Sequence, Union
+from pathlib import Path
+from typing import Iterable, Sequence
+from multiprocessing.dummy import Pool
 
 from PIL import Image
 from PIL.PngImagePlugin import PngInfo
-import yaml
 
 
 def read_uint32(data: bytes, pos: int) -> tuple[int, int]:
@@ -31,7 +31,7 @@ def read_bytes_with_length(data: bytes, pos: int) -> tuple[bytes, int]:
     return data[pos:end], end
 
 
-def read_texture(data: bytes, pos: int) -> tuple[dict[str, Union[str, int]], int]:
+def read_texture(data: bytes, pos: int) -> tuple[dict[str, str | int], int]:
     texture = {}
     name, pos = read_bytes_with_length(data, pos)
     texture['name'] = name.decode('utf8')
@@ -60,7 +60,7 @@ def read_page(data: bytes, pos: int, version: int):
     return page, pos
 
 
-def load_pack(path: Union[str, os.PathLike[str]]):
+def load_pack(path: str | Path):
     data = Path(path).read_bytes()
     if data.startswith(b'PZPK'):
         version, pos = read_uint32(data, 4)
@@ -85,7 +85,7 @@ def color_sum(pixels: Sequence[tuple[int, int, int, int]]) -> tuple[int, int, in
     return 0, 0, 0, 1
 
 
-def gethash(path: Union[str, os.PathLike[str]], method: str = 'md5') -> str:
+def gethash(path: str | Path, method: str = 'md5') -> str:
     data = Path(path).read_bytes()
     hasher = getattr(hashlib, method)()
     hasher.update(data)
@@ -93,7 +93,7 @@ def gethash(path: Union[str, os.PathLike[str]], method: str = 'md5') -> str:
 
 
 class Texture(object):
-    def __init__(self, im: Image.Image, offset: Optional[tuple[int, int]] = None) -> None:
+    def __init__(self, im: Image.Image, offset: tuple[int, int] | None = None) -> None:
         if offset:
             ox, oy = offset
         else:
@@ -112,9 +112,9 @@ class Texture(object):
             self.im = im
             self.ox = ox
             self.oy = oy
-        self.color_sum: Optional[tuple[int, int, int, int]] = None
+        self.color_sum: tuple[int, int, int, int] | None = None
 
-    def save(self, path: Union[str, os.PathLike[str]]) -> None:
+    def save(self, path: str | Path) -> None:
         metadata = PngInfo()
         metadata.add_text('ox', str(self.ox))
         metadata.add_text('oy', str(self.oy))
@@ -124,8 +124,8 @@ class Texture(object):
 
 
 def unpack(
-    packs: Iterable[Union[str, os.PathLike[str]]],
-    output: Union[str, os.PathLike[str]] = '.',
+    packs: Iterable[str | Path],
+    output: str | Path = '.',
     debug: bool = False,
     parallel: int = 1,
     page_mode: bool = False,
@@ -159,7 +159,7 @@ def unpack(
     output_path.mkdir(parents=True, exist_ok=True)
     tasks = list(enumerate(pages)) if page_mode else list(textures.items())
 
-    def save_image(task: tuple[Union[int, str], Union[Image.Image, Texture]]) -> None:
+    def save_image(task: tuple[int | str, Image.Image | Texture]) -> None:
         name, image = task
         image.save(output_path / '{}.png'.format(name))
 
