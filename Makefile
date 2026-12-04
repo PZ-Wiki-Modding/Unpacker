@@ -6,26 +6,19 @@ help:
 	@echo "Usage: make [target]"
 	@echo "Available targets:"
 	@echo "    test: Run the test suite"
-	@echo "    release: Build and upload the package to PyPi"
-	@echo "    clean: Remove build artifacts"
-	@echo "    setup: Set up the development environment"
-	@echo "    build_package: Build the package"
-	@echo "    upload: Upload the package to PyPi"
-
-# PyPi release chain
-release: test clean setup build_package upload
+	@echo "    release_package: Build and upload the package to PyPi"
 
 test:
 	uv run -m pytest
 
-clean:
+# PyPi release chain
+release_package:
 	rm -rf dist
+	rm -rf build
 
-setup:
 	uv sync
-
-build_package:
-	uv run -m build
-
-upload:
-	uv run -m twine upload --repository pypi dist/*
+	uv build
+	uv publish
+	VERSION=$(shell uv version --short)
+	git tag -a "v$$VERSION" -m "Release version $$VERSION"
+	git push --tags
