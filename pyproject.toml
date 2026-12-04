@@ -1,6 +1,6 @@
 [project]
 name = "pz-unpacker"
-version = "1.0.0"
+version = "1.0.1"
 description = "PZ Unpacker provides a utility tool to unpack Project Zomboid texture packs. Original script from pzmap2dzi, modified for simplicity."
 readme = { file = "README.md", content-type = "text/markdown" }
 license = "MIT"
