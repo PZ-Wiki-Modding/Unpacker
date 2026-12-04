@@ -1,7 +1,7 @@
 [project]
 name = "pz-unpacker"
 version = "1.0.0"
-description = "PZ Unpacker provides a utility tool to unpack Project Zomboid texture packs. Original script from pzmap2dzi."
+description = "PZ Unpacker provides a utility tool to unpack Project Zomboid texture packs. Original script from pzmap2dzi, modified for simplicity."
 readme = "README.md"
 authors = [
     { name = "SimKDT" }
@@ -13,7 +13,11 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest"]
+dev = [
+    "pytest",
+    "build",
+    "twine"
+]
 
 [project.scripts]
 pz-unpacker = "pz_unpacker.__main__:main"
