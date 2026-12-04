@@ -1,4 +1,4 @@
-.PHONY: help release setup clean build_package upload
+.PHONY: help test release_package
 SHELL := /bin/bash
 
 help:
