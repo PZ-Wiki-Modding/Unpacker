@@ -2,7 +2,8 @@
 name = "pz-unpacker"
 version = "1.0.0"
 description = "PZ Unpacker provides a utility tool to unpack Project Zomboid texture packs. Original script from pzmap2dzi, modified for simplicity."
-readme = "README.md"
+readme = { file = "README.md", content-type = "text/markdown" }
+license = "MIT"
 authors = [
     { name = "SimKDT" }
 ]
@@ -10,6 +11,14 @@ requires-python = ">=3.12.3"
 dependencies = [
     "pillow>=10.4.0",
     "pyyaml>=6.0.4",
+]
+classifiers = [
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: OS Independent",
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: End Users/Desktop",
+    "Typing :: Typed",
 ]
 
 [dependency-groups]
